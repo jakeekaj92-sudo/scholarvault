@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 190 33% 98%;
+  --foreground: 215 28% 17%;
+  --card: 0 0% 100%;
+  --card-foreground: 215 28% 17%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 215 28% 17%;
+  --primary: 178 64% 28%;
+  --primary-foreground: 180 20% 98%;
+  --secondary: 205 27% 92%;
+  --secondary-foreground: 214 30% 21%;
+  --muted: 210 32% 94%;
+  --muted-foreground: 215 14% 43%;
+  --accent: 43 83% 62%;
+  --accent-foreground: 222 42% 12%;
+  --destructive: 0 72% 51%;
+  --border: 210 24% 86%;
+  --input: 210 24% 86%;
+  --ring: 178 64% 34%;
+  --success: 152 62% 38%;
+  --warning: 38 92% 50%;
+}
+
+.dark {
+  --background: 218 31% 8%;
+  --foreground: 195 30% 96%;
+  --card: 218 28% 12%;
+  --card-foreground: 195 30% 96%;
+  --popover: 218 28% 12%;
+  --popover-foreground: 195 30% 96%;
+  --primary: 176 62% 46%;
+  --primary-foreground: 215 32% 9%;
+  --secondary: 217 24% 18%;
+  --secondary-foreground: 195 30% 96%;
+  --muted: 217 24% 18%;
+  --muted-foreground: 208 16% 72%;
+  --accent: 43 83% 62%;
+  --accent-foreground: 222 42% 12%;
+  --destructive: 0 72% 51%;
+  --border: 217 20% 24%;
+  --input: 217 20% 24%;
+  --ring: 176 62% 46%;
+  --success: 152 62% 45%;
+  --warning: 38 92% 56%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top left, rgba(20, 184, 166, 0.12), transparent 34rem),
+    linear-gradient(180deg, hsl(var(--background)), hsl(var(--background)));
+  color: hsl(var(--foreground));
+  font-feature-settings:
+    "rlig" 1,
+    "calt" 1;
+}
+
+::selection {
+  background: rgba(20, 184, 166, 0.28);
+}
+
+.academic-title {
+  font-family: Source Serif 4, Georgia, serif;
+}
+
+.glass-panel {
+  background: color-mix(in oklab, hsl(var(--card)) 84%, transparent);
+  backdrop-filter: blur(18px);
+  border: 1px solid color-mix(in oklab, hsl(var(--border)) 86%, transparent);
+}
+
+.focus-ring {
+  @apply outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground)) transparent;
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::after {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+  animation: shimmer 1.8s infinite;
+  content: "";
+}

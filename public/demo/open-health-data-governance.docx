@@ -1,0 +1,3 @@
+ScholarVault demo document placeholder.
+
+In production, uploaded DOCX files are stored through the configured storage adapter and previewed through Office viewer when public HTTPS URLs are available.

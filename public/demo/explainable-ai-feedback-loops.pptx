@@ -1,0 +1,3 @@
+ScholarVault demo presentation placeholder.
+
+In production, uploaded PPT/PPTX files are stored through the configured storage adapter and previewed through Office viewer when public HTTPS URLs are available.

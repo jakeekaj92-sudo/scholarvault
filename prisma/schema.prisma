@@ -1,0 +1,256 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+enum ResearchStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+  FLAGGED
+}
+
+enum FileKind {
+  PDF
+  PPT
+  PPTX
+  DOC
+  DOCX
+  CSV
+  XLSX
+  JSON
+  ZIP
+  IMAGE
+  DATASET
+  OTHER
+}
+
+enum NotificationType {
+  COMMENT
+  RATING
+  DOWNLOAD
+  FOLLOW
+  SYSTEM
+}
+
+model User {
+  id              String                   @id @default(cuid())
+  name            String
+  email           String                   @unique
+  passwordHash    String
+  role            Role                     @default(USER)
+  avatarUrl       String?
+  title           String?
+  department      String?
+  institution     String?
+  bio             String?
+  website         String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  bookmarks       Bookmark[]
+  comments        Comment[]
+  downloadEvents  DownloadEvent[]
+  followers       Follow[]                 @relation("Following")
+  following       Follow[]                 @relation("Follower")
+  notifications   Notification[]
+  ratings         Rating[]
+  resetTokens     PasswordResetToken[]
+  uploads         ResearchMaterial[]       @relation("UploadedMaterials")
+  verification    EmailVerificationToken[]
+
+  @@index([department])
+  @@index([role])
+}
+
+model ResearchMaterial {
+  id             String            @id @default(cuid())
+  title          String
+  slug           String            @unique
+  authors        String[]
+  abstract       String
+  keywords       String[]
+  publicationYear Int
+  department     String
+  category       String
+  citationFormat String?
+  doi            String?
+  status         ResearchStatus    @default(PUBLISHED)
+  isPublic       Boolean           @default(true)
+  language       String            @default("English")
+  license        String            @default("CC BY 4.0")
+  version        Int               @default(1)
+  viewCount      Int               @default(0)
+  downloadCount  Int               @default(0)
+  bookmarkCount  Int               @default(0)
+  ratingAverage  Float             @default(0)
+  ratingCount    Int               @default(0)
+  popularityScore Float            @default(0)
+  uploadedById   String
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  bookmarks      Bookmark[]
+  comments       Comment[]
+  downloadEvents DownloadEvent[]
+  files          ResearchFile[]
+  ratings        Rating[]
+  shareLinks     ShareLink[]
+  uploadedBy     User              @relation("UploadedMaterials", fields: [uploadedById], references: [id], onDelete: Cascade)
+  versions       ResearchVersion[]
+
+  @@index([category, publicationYear])
+  @@index([department])
+  @@index([downloadCount])
+  @@index([createdAt])
+  @@index([uploadedById])
+}
+
+model ResearchFile {
+  id          String            @id @default(cuid())
+  materialId  String
+  versionId   String?
+  name        String
+  kind        FileKind
+  mimeType    String
+  size        Int
+  storageKey  String            @unique
+  publicUrl   String
+  checksum    String?
+  thumbnailUrl String?
+  createdAt   DateTime          @default(now())
+  material    ResearchMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  version     ResearchVersion?  @relation(fields: [versionId], references: [id], onDelete: SetNull)
+
+  @@index([kind])
+  @@index([materialId])
+}
+
+model ResearchVersion {
+  id         String             @id @default(cuid())
+  materialId String
+  number     Int
+  notes      String?
+  createdAt  DateTime           @default(now())
+  files      ResearchFile[]
+  material   ResearchMaterial   @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  @@unique([materialId, number])
+}
+
+model Comment {
+  id         String            @id @default(cuid())
+  body       String
+  materialId String
+  userId     String
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  material   ResearchMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([materialId, createdAt])
+}
+
+model Rating {
+  id         String            @id @default(cuid())
+  score      Int
+  materialId String
+  userId     String
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  material   ResearchMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([materialId, userId])
+  @@index([materialId])
+}
+
+model Bookmark {
+  id         String            @id @default(cuid())
+  materialId String
+  userId     String
+  createdAt  DateTime          @default(now())
+  material   ResearchMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([materialId, userId])
+  @@index([userId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+}
+
+model ShareLink {
+  id         String            @id @default(cuid())
+  token      String            @unique
+  materialId String
+  expiresAt  DateTime?
+  createdAt  DateTime          @default(now())
+  material   ResearchMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+}
+
+model DownloadEvent {
+  id         String            @id @default(cuid())
+  materialId String
+  userId     String?
+  ipHash     String?
+  createdAt  DateTime          @default(now())
+  material   ResearchMaterial  @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  user       User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([materialId, createdAt])
+  @@index([userId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
