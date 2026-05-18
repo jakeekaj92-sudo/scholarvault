@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { FormEvent, useState } from "react";
-import { Loader2, LogIn, Mail, UserPlus } from "lucide-react";
+import { Copy, Loader2, LogIn, Mail, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,8 @@ type Mode = "login" | "signup" | "forgot";
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const [loading, setLoading] = useState(false);
+  const [resetUrl, setResetUrl] = useState("");
+  const [emailConfigured, setEmailConfigured] = useState(true);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,8 +34,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
         return;
       }
 
-      toast.success(mode === "forgot" ? "Reset instructions prepared." : "Welcome to ScholarVault.");
-      if (mode === "forgot") return;
+      if (mode === "forgot") {
+        setResetUrl(data.resetUrl || "");
+        setEmailConfigured(Boolean(data.emailConfigured));
+        toast.success(data.emailConfigured ? "Reset email sent." : "Reset link prepared for local testing.");
+        return;
+      }
+
+      toast.success("Welcome to ScholarVault.");
       window.location.href = "/dashboard";
     } catch {
       toast.error("Unable to reach the authentication service.");
@@ -106,6 +114,30 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {copy.action}
         </Button>
       </form>
+
+      {mode === "forgot" && resetUrl ? (
+        <div className="mt-5 rounded-md border bg-muted p-4">
+          <p className="text-sm font-semibold">{emailConfigured ? "Email sent" : "Local test reset link"}</p>
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            SMTP is not configured, so the app shows the link here during development.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Input readOnly value={resetUrl} className="text-xs" />
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              aria-label="Copy reset link"
+              onClick={async () => {
+                await navigator.clipboard.writeText(resetUrl);
+                toast.success("Reset link copied.");
+              }}
+            >
+              <Copy className="h-4 w-4" aria-hidden />
+            </Button>
+          </div>
+        </div>
+      ) : null}
 
       <div className="mt-6 flex flex-wrap justify-between gap-3 text-sm text-muted-foreground">
         {mode !== "login" ? <Link href="/login">Back to login</Link> : <Link href="/forgot-password">Forgot password?</Link>}

@@ -184,6 +184,23 @@ Discovery and admin:
 
 For production, replace the placeholder email behavior with Resend, Postmark, SES, or your institution's SMTP provider.
 
+## Password Reset Emails
+
+Password reset tokens are stored in PostgreSQL. In development, the forgot-password page shows the reset link on screen if SMTP is not configured.
+
+To send real emails, fill these values in `.env`:
+
+```env
+EMAIL_FROM="ScholarVault <your-email@gmail.com>"
+SMTP_HOST="smtp.gmail.com"
+SMTP_PORT="587"
+SMTP_SECURE="false"
+SMTP_USER="your-email@gmail.com"
+SMTP_PASS="your-gmail-app-password"
+```
+
+For Gmail, use an app password from your Google account security settings, not your normal Gmail password.
+
 ## Deployment
 
 1. Provision PostgreSQL.
