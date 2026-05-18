@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { Role } from "@prisma/client";
@@ -16,8 +16,12 @@ export type AuthPayload = {
 };
 
 export function signJwt(payload: AuthPayload) {
+  const options: SignOptions = {
+    expiresIn: (process.env.JWT_EXPIRES_IN || "7d") as SignOptions["expiresIn"]
+  };
+
   return jwt.sign(payload, requiredEnv("JWT_SECRET"), {
-    expiresIn: process.env.JWT_EXPIRES_IN || "7d"
+    ...options
   });
 }
 
